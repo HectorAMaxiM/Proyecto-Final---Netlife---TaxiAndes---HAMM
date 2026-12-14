@@ -26,8 +26,19 @@ Asistente conversacional construido con **LangChain** y **Google Gemini** que:
 2. Abra el notebook `Proyecto_Final_TaxiAndes_Hector_Maxitana.ipynb` en VS Code o Google Colab.
 3. Ejecute la celda de instalación de librerías.
 4. Coloque su `GOOGLE_API_KEY` en la celda correspondiente (obtenga la clave en [Google AI Studio](https://aistudio.google.com/apikey)).
-5. Ejecute todas las celdas en orden.
+5. Ejecute todas las celdas **en orden**.
 
+**Importante:** nunca suba la API key al repositorio.
+
+### Nota sobre el plan gratuito de Google
+
+El plan free de Gemini tiene un límite de **100 embeddings por minuto**.  
+Por eso el notebook:
+
+- Indexa solo los **12 lugares del escenario de prueba** más una muestra pequeña de fichas (no las 400+ fichas completas).
+- Indexa en **lotes de 20** con una pausa de 15 segundos entre lotes.
+
+Si aparece el error `429 RESOURCE_EXHAUSTED`, espere 1 minuto y vuelva a ejecutar la celda de indexación de lugares.
 
 ---
 
@@ -72,20 +83,23 @@ Asistente conversacional construido con **LangChain** y **Google Gemini** que:
 
 | Decisión | Valor | Justificación |
 |---|---|---|
-| Modelo LLM | gemini-2.0-flash | Multimodal, temperature=0 |
-| Embeddings | text-embedding-004 | Compatible con Chroma y coseno |
+| Modelo LLM | `gemini-3.8-flash` | Multimodal (texto + imagen), temperature=0 |
+| Embeddings | `gemini-embedding-001` | Modelo vigente compatible con Chroma y métrica coseno |
 | Chunking normativa | Por sección numerada | Facilita la cita de sección |
-| Chunking lugares | Un chunk por ficha | Coordenadas en metadata |
-| top_k | 3 | Balance contexto / ruido |
+| Chunking lugares | Un chunk por ficha | Coordenadas en metadata, no en el texto embebido |
+| Cantidad de lugares indexados | ~42 (escenario + muestra) | Respeta el límite del plan gratuito (100 embeddings/min) |
+| Indexación de lugares | Lotes de 20 + pausa de 15 s | Evita error 429 RESOURCE_EXHAUSTED |
+| top_k | 3 | Balance entre contexto suficiente y ruido |
 | Memoria | InMemorySaver + thread_id | Conversación multi-turno |
 
 ---
 
 ## Limitaciones conocidas
 
-- La distancia haversine no sigue las calles reales.
+- La distancia haversine no sigue las calles reales; el grafo `.graphml` de OpenStreetMap queda disponible para una versión con Dijkstra.
+- Por el plan gratuito no se indexan las 400+ fichas completas, solo el escenario de prueba y una muestra.
 - El orden no verifica de forma estricta todas las horas de llegada obligatorias.
-- El grafo `.graphml` es opcional en esta versión por su tamaño.
+- El grafo `.graphml` es opcional en esta versión por su tamaño (~42 MB).
 
 ---
 
@@ -93,8 +107,11 @@ Asistente conversacional construido con **LangChain** y **Google Gemini** que:
 
 ```
 ├── README.md
+├── .gitignore
 ├── Proyecto_Final_TaxiAndes_Hector_Maxitana.ipynb
 ├── Enunciado_TaxiAndes.md
+├── Guia_Paso_a_Paso_Proyecto_Final_TaxiAndes.docx
+├── Guion_Video_TaxiAndes_Hector_Maxitana.docx
 ├── base_conocimiento/
 │   ├── 01_Ordenanza_Tarifaria_TaxiAndes.txt
 │   └── 02_Reglamento_Operacion_Conductores.txt
